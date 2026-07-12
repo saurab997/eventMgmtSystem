@@ -32,7 +32,7 @@
   {% if events %}
   <div class="row g-4">
     {% for event in events %}
-      {% widthratio event.seats event.total_seats 100 as pct_filled %}
+      {% widthratio event.total_seats|add:"-event.seats" event.total_seats 100 as pct_filled %}
       <div class="col-12 col-sm-6 col-lg-4">
         <div class="card event-card">
           <div class="card-body p-4">
@@ -40,7 +40,7 @@
               <span class="date-chip">
                 <i class="bi bi-calendar-event me-1"></i>{{ event.dnt|date:"M d, Y" }}
               </span>
-              {% if event.seats >= event.total_seats %}
+              {% if event.seats <= 0 %}
                 <span class="badge badge-full rounded-pill px-2 py-1">Full</span>
               {% else %}
                 <span class="badge badge-open rounded-pill px-2 py-1">Open</span>
@@ -55,7 +55,10 @@
                    style="width: {{ pct_filled }}%;"></div>
             </div>
             <p class="small text-muted-soft mb-3">
-              {{ event.seats }} / {{ event.total_seats }} seats booked
+              {{ event.total_seats|add:"-event.seats" }} / {{ event.total_seats }} seats booked
+            </p>
+            <p class="small text-muted-soft mb-3">
+              {{ event.seats }} seats remaining
             </p>
 
             <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-accent w-100">
@@ -66,15 +69,16 @@
       </div>
     {% endfor %}
   </div>
-  {% else %}
-    <div class="text-center py-5">
-      <i class="bi bi-calendar-x display-4 text-muted-soft"></i>
-      <p class="mt-3 text-muted-soft">No events yet. Be the first to create one!</p>
-      {% if user.is_authenticated %}
-        <a href="{% url 'create_event' %}" class="btn btn-primary mt-2">Create an Event</a>
-      {% endif %}
-    </div>
-  {% endif %}
+{% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-calendar-x display-4 text-muted-soft"></i>
+    <p class="mt-3 text-muted-soft">No events yet. Be the first to create one!</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'create_event' %}" class="btn btn-primary mt-2">Create an Event</a>
+    {% endif %}
+  </div>
+{% endif %}
+
 </section>
 
 {% endblock %}
